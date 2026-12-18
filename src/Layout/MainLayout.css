@@ -1,0 +1,36 @@
+*{
+    padding: 0;
+    margin: 0;
+}
+
+.main{
+    height: 100vh;
+}
+
+.header{
+    display: flex;
+    justify-content: space-between;
+}
+
+.demo-logo-vertical {
+  height: 32px;
+  margin: 16px;
+  background: rgba(147, 142, 142, 0.2);
+  border-radius: 6px;
+  color: rgb(123, 123, 252);
+  text-align: center;
+}
+.header-right{
+  /* padding-right:10px; */
+  margin-right: 14px;
+}
+.bread{
+    margin-left: 15px;
+}
+.main .ant-layout-content {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.main .ant-layout-content::-webkit-scrollbar {
+  display: none;
+}

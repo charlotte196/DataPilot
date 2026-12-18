@@ -1,0 +1,124 @@
+/* 全局容器：全屏背景 + 居中 */
+*{
+    margin: 0;
+    padding: 0;
+}
+.login-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #0a0a23; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 登录卡片：半透明深色 + 圆角 + 内边距 */
+.login-card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 300px;
+  padding: 40px 32px;
+  background: rgba(20, 20, 45, 0.85);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+/* 标题样式 */
+.login-logo {
+  margin: 0 0 8px 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: #9370db; 
+}
+
+/* 副标题样式 */
+.login-subtitle {
+  margin: 0 0 32px 0;
+  font-size: 14px;
+  color: #b0b0d0;
+}
+
+/* 表单输入框样式 */
+.login-card .ant-input-outlined,
+.login-card .ant-input-password {
+  background-color: rgba(40, 40, 70, 0.65)!important;
+  border: none;
+  border-radius: 6px;
+  color: #eaeaea;
+}
+
+
+.login-card .ant-input::placeholder,
+.login-card .ant-input-password::placeholder {
+  color: #9492b0;
+}
+
+.login-card .ant-input-prefix {
+  color: #eaeaea;
+}
+
+.login-card .ant-input-suffix {
+  color: #eaeaea;
+}
+
+.ant-input-affix-wrapper .ant-input-password-icon{
+  color: #fff;
+}
+/* .ant-input-affix-wrapper >input.ant-input{
+  color: #000;
+} */
+
+/* 验证码图片区域 */
+.captcha-image-wrapper {
+  margin: 0 0 20px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.captcha-placeholder {
+  width: 200px;
+  height: 50px;
+  background: #fff;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #333;
+}
+
+
+/* 登录按钮样式 */
+.login-card .ant-btn-primary {
+  background-color: #7e57c2;
+  border-color: #7e57c2;
+  border-radius: 6px;
+  height: 44px;
+  font-size: 16px;
+}
+
+.login-card .ant-btn-primary:hover {
+  background-color: #673ab7;
+  border-color: #673ab7;
+}
+
+/* 底部提示文字 */
+.login-hint {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #a0a0c0;
+}
+
+.login-hint a {
+  color: #9370db;
+  text-decoration: none;
+}
+
+.login-hint a:hover {
+  text-decoration: underline;
+}
