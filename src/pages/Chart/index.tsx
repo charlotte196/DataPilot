@@ -2,6 +2,8 @@ import { dashBoardListService } from "@/api/dashBoardList"
 import { useCallback, useEffect, useState } from "react"
 import ChartRender from "@/components/ChartRender";
 import { Table, Button, Space, Select, message, Popconfirm, Modal } from 'antd';
+import TableSkeleton from '@/components/TableSkeleton';
+import { buildPageSizeOptions } from '@/utils/pagination';
 import { PlusOutlined, ReloadOutlined, EyeOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import type { TableColumnsType } from 'antd';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +16,8 @@ export default function ChartPage() {
     const navigate = useNavigate()
     const [dashBoardsList, setDashBoardsList] = useState<Dashboard[]>([])
     const [chartsList, setChartsList] = useState<Chart[]>([])
+    // 列表加载状态，避免首次进入时空表提示和请求同时出现
+    const [loading, setLoading] = useState(true)
     // 分页状态
     const [page, setPage] = useState(1)
     const [pageSize, setPageSize] = useState(10)
@@ -23,14 +27,19 @@ export default function ChartPage() {
     const [options, setOptions] = useState<Record<string, unknown>>({})
 
     const fetchData = useCallback(async (currentPage = 1, size = 10, dashboardId?: number) => {
-        const list = await dashBoardListService.dashBoardsList({ page: 1, pageSize: 100 })
-        const chartParams: any = { page: currentPage, pageSize: size }
-        if (dashboardId) chartParams.dashboardId = dashboardId
-        const chart = await chartListService.chartList(chartParams)
-        console.log(list, chart, "list");
-        setDashBoardsList(list.data?.list || [])
-        setChartsList(chart.data?.list || [])
-        setTotal(chart.data?.total || 0)
+        setLoading(true)
+        try {
+            const list = await dashBoardListService.dashBoardsList({ page: 1, pageSize: 100 })
+            const chartParams: any = { page: currentPage, pageSize: size }
+            if (dashboardId) chartParams.dashboardId = dashboardId
+            const chart = await chartListService.chartList(chartParams)
+            console.log(list, chart, "list");
+            setDashBoardsList(list.data?.list || [])
+            setChartsList(chart.data?.list || [])
+            setTotal(chart.data?.total || 0)
+        } finally {
+            setLoading(false)
+        }
     }, [])
     // useEffect(() => {
     //     fetchData();
@@ -161,23 +170,33 @@ export default function ChartPage() {
                 <Button onClick={handleReset}>重置筛选</Button>
             </Space>
 
-            <Table<DataType>
-                columns={columns}
-                dataSource={chartsList}
-                rowKey="id"
-                // scroll={{ y: 55 * 5 }}
-                pagination={{
-                    current: page,
-                    pageSize: pageSize,
-                    total: total,
-                    showSizeChanger: true,
-                    showTotal: (tot) => `共 ${tot} 条`,
-                    onChange: (p, ps) => {
-                        setPage(p)
-                        setPageSize(ps)
-                    }
-                }}
-            />
+            {
+                loading ? (
+                    // 加载中展示表格骨架屏，与仪表盘管理页保持一致
+                    <TableSkeleton rows={6} />
+                ) : (
+                    <Table<DataType>
+                        columns={columns}
+                        dataSource={chartsList}
+                        rowKey="id"
+                        locale={{ emptyText: '暂无图表' }}
+                        // scroll={{ y: 55 * 5 }}
+                        pagination={{
+                            current: page,
+                            pageSize: pageSize,
+                            total: total,
+                            showSizeChanger: true,
+                            // 每页条数选项按当前总条数收敛，不再固定 10/20/50/100
+                            pageSizeOptions: buildPageSizeOptions(total, pageSize),
+                            showTotal: (tot) => `共 ${tot} 条`,
+                            onChange: (p, ps) => {
+                                setPage(p)
+                                setPageSize(ps)
+                            }
+                        }}
+                    />
+                )
+            }
             <Modal
                 title="图表预览"
                 closable={{ 'aria-label': 'Custom Close Button' }}

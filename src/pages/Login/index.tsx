@@ -12,6 +12,8 @@ import { useDispatch } from "react-redux";
 
 function Login() {
   const [form] = Form.useForm();
+  // 用 useMessage 拿到带主题上下文的实例，静态 message.xxx 在暗色模式下样式会不对
+  const [messageApi, holder] = message.useMessage();
   const [loading, setLoading] = useState(false);
   const [captchaLoading, setCaptchaLoading] = useState(false);
   const [captchaId, setCaptchaId] = useState("");
@@ -30,12 +32,12 @@ function Login() {
       } else {
         setCaptchaSvg("")
         setCaptchaId("")
-        message.error('验证码加载失败，请点击右侧刷新重试')
+        messageApi.error('验证码加载失败，请点击右侧刷新重试')
       }
     } catch {
       setCaptchaSvg("")
       setCaptchaId("")
-      message.error('验证码加载失败，请检查网络或接口地址')
+      messageApi.error('验证码加载失败，请检查网络或接口地址')
     } finally {
       setCaptchaLoading(false);
     }
@@ -51,12 +53,12 @@ function Login() {
       const res = await authService.Login({ ...values, captchaId })
       console.log(res, "res2");
       if (res.code == 200) {
-        message.success(res.message)
+        messageApi.success(res.message)
         dispatch(setInfo({ token: res.data.token, user: res.data.user }))
         navigate('/')
       }
     } catch {
-      message.error('登录失败')
+      messageApi.error('登录失败')
       form.resetFields()
       init()
     }finally {
@@ -69,6 +71,7 @@ function Login() {
 
   return (
     <div className="login-container">
+      {holder}
       <Star />
       <div className="login-card">
         <h1 className="login-logo">DataPilot</h1>

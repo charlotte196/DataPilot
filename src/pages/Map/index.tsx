@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import AMapLoader from '@amap/amap-jsapi-loader';
 import { dashBoardService } from "@/api/dashBoard";
-import { Segmented, Spin, Card, Statistic, Row, Col } from 'antd';
+import { Segmented, Skeleton, Card, Statistic, Row, Col } from 'antd';
 import { TeamOutlined, RiseOutlined, CloudOutlined, CheckCircleOutlined, WarningOutlined, EnvironmentOutlined, NodeIndexOutlined } from '@ant-design/icons';
 import type { City } from '@/types';
 
@@ -35,7 +35,8 @@ const selectColor = (aqi: number) => {
     return 'black'
 }
 export default function MapPage() {
-    const [loading, setLoading] = useState(false)
+    // 首屏即为加载中，避免进入页面先闪一下空地图容器
+    const [loading, setLoading] = useState(true)
     const AMAP_KEY = import.meta.env.VITE_AMAP_KEY;
     const [Amap, setAmap] = useState<any>(null)
     const mapInstanceRef = useRef<any>(null)
@@ -260,7 +261,12 @@ export default function MapPage() {
             </Row>
 
             {loading ? (
-                <Spin spinning={loading} style={{ height: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
+                // 地图加载中展示与地图同尺寸的骨架块，避免蓝色转圈
+                <div style={{ width: '100%', height: 600, marginBottom: 16 }}>
+                    <Skeleton.Node active style={{ width: '100%', height: '100%' }}>
+                        <EnvironmentOutlined style={{ fontSize: 40 }} />
+                    </Skeleton.Node>
+                </div>
             ) : (
                 <>
                     <div ref={mapDomRef} style={{ width: '100%', height: '600px', marginBottom: 16, position: 'relative',padding: '22px' }}>

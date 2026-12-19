@@ -1,4 +1,4 @@
-import { Button, Space, Typography, Empty, Col, Row, Card, Avatar, message, Popconfirm, Spin, Modal, Form, Input, Select } from 'antd';
+import { Button, Space, Typography, Empty, Col, Row, Card, Avatar, message, Popconfirm, Skeleton, Modal, Form, Input, Select } from 'antd';
 import { dashBoardListService } from '@/api/dashBoardList'
 import {
     PlusOutlined, ReloadOutlined, PlusCircleOutlined, EditOutlined, CopyOutlined, DeleteOutlined, DashboardOutlined
@@ -128,7 +128,7 @@ export default function Dashboards() {
     return (
         <div >
             {holder}
-            <Spin spinning={loading} description="加载中...">
+            <>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                     <Title level={4} style={{ margin: 0 }}>仪表盘管理</Title>
                     <Space>
@@ -182,8 +182,21 @@ export default function Dashboards() {
                     </Form>
                 </Modal>
                 {
-                    dashBoards.length === 0 ? (
-                        <div><Empty /></div>
+                    loading ? (
+                        // 加载中展示卡片骨架屏，避免转圈和空态同时出现
+                        <Row gutter={[16, 16]}>
+                            {
+                                Array.from({ length: 3 }).map((_, idx) => (
+                                    <Col key={idx} xl={8} lg={8} md={12} xs={24}>
+                                        <Card>
+                                            <Skeleton active avatar paragraph={{ rows: 2 }} />
+                                        </Card>
+                                    </Col>
+                                ))
+                            }
+                        </Row>
+                    ) : dashBoards.length === 0 ? (
+                        <div><Empty description="暂无仪表盘" /></div>
                     ) : (
                         <Row gutter={[16, 16]}>
                             {
@@ -240,7 +253,7 @@ export default function Dashboards() {
                             }
                         </Row>
                     )
-                }</Spin>
+                }</>
         </div>
     )
 }

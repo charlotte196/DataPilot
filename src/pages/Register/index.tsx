@@ -10,6 +10,8 @@ import type { RegisterFieldType } from '@/types'
 
 export function Register() {
     const [form] = Form.useForm();
+    // 用 useMessage 拿到带主题上下文的实例，静态 message.xxx 在暗色模式下样式会不对
+    const [messageApi, holder] = message.useMessage();
     const [loading, setLoading] = useState(false);
     const [captchaLoading, setCaptchaLoading] = useState(false);
     const [captchaId, setCaptchaId] = useState("");
@@ -27,7 +29,7 @@ export function Register() {
                 setCaptchaId(res.data.captchaId)
             }
         } catch {
-            message.error("获取验证码失败");
+            messageApi.error("获取验证码失败");
         } finally {
             setCaptchaLoading(false);
         }
@@ -46,11 +48,11 @@ export function Register() {
             const res = await authService.Register({ ...submitData, captchaId })
             console.log(res, "res2");
             if (res.code == 200) {
-                message.success(res.message)
+                messageApi.success(res.message)
                 navigate('/login')
             }
         } catch {
-            message.error('注册失败')
+            messageApi.error('注册失败')
             form.resetFields()
             init()
         } finally {
@@ -64,6 +66,7 @@ export function Register() {
 
     return (
         <div className="login-container">
+            {holder}
             <Star />
             <div className="login-card">
                 <h1 className="login-logo">DataPilot</h1>

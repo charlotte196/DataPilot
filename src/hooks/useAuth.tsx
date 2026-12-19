@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from '@/store'
 import { Navigate, useLocation } from 'react-router-dom'
-import { Spin } from 'antd'
+import { Skeleton } from 'antd'
 import { logout } from '@/store/slice/authSlice'
 import { isNearExpiry, isTokenExpired, refreshAccessToken } from '@/utils/request'
 
@@ -65,8 +65,9 @@ export default function useAuth({ children }: { children: React.ReactNode }) {
   // 守卫层无感刷新：刷新期间挂起渲染；成功后 token 更新自然放行，失败时 token 被清空走上面的跳登录
   if (needRefresh || refreshing) {
     return (
-      <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Spin size='large' />
+      // 无感刷新期间用骨架屏占位，避免整屏蓝色转圈
+      <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <Skeleton active paragraph={{ rows: 6 }} style={{ maxWidth: 720, width: '100%' }} />
       </div>
     )
   }

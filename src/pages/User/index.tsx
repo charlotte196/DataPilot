@@ -6,22 +6,29 @@ import { SearchOutlined, ReloadOutlined, PlusOutlined, UserOutlined, UploadOutli
 import type { TableProps } from 'antd/es/table';
 import type { UserItem, RoleItem } from "@/types";
 import { formatDate } from "@/utils/formatTime";
+import TableSkeleton from "@/components/TableSkeleton";
+import { buildPageSizeOptions } from "@/utils/pagination";
 
 const { Title } = Typography;
 
 export default function UserPage() {
     const [searchForm] = Form.useForm();
     const [modalForm] = Form.useForm();
+    // 用 useWatch 监听头像，避免渲染期直接调 getFieldValue 触发 antd 警告
+    const avatarUrl = Form.useWatch('avatar', modalForm);
     const [page, setPage] = useState(1)
     const [pageSize, setPageSize] = useState(8)
     const [userList, setUserList] = useState<UserItem[]>([])
     const [roleList, setRoleList] = useState<RoleItem[]>([])
     const [total, setTotal] = useState(0)
-    const [loading, setLoading] = useState(false)
+    // 首屏即为加载中，避免进入页面先闪一下空表格
+    const [loading, setLoading] = useState(true)
     const [messageApi, holder] = message.useMessage();
     const [modalOpen, setModalOpen] = useState(false)
     const [isAdd, setIsAdd] = useState(true) // true添加用户 false编辑用户
     const [id, setId] = useState(0)
+    // 编辑前的状态值，用于判断状态是否真的被改动
+    const [editStatus, setEditStatus] = useState<number | undefined>()
 
     const init = useCallback(async (searchValues?: any) => {
         setLoading(true)
@@ -99,29 +106,51 @@ export default function UserPage() {
     }
     // 打开【编辑用户弹窗】
     const openEditModal = (record: UserItem) => {
-        console.log('编辑的record头像', record.avatar)
         setIsAdd(false)
-        modalForm.setFieldsValue(record)
-        // setAvatar(record.avatar)
+        // 列表返回的是嵌套的 role 对象，表单需要的是 roleId，这里做一次兼容
+        modalForm.setFieldsValue({
+            username: record.username,
+            email: record.email,
+            avatar: record.avatar,
+            roleId: record.roleId ?? record.role?.id,
+            status: record.status
+        })
+        setEditStatus(record.status)
         setModalOpen(true)
         setId(record.id)
     }
-    // 弹窗确定（仅占位，不写接口）
+    // 弹窗确定
     const handleModalOk = async () => {
+        let values: any
         try {
-            const values = await modalForm.validateFields();
-            // values里面自动包含 avatar！
+            values = await modalForm.validateFields();
+        } catch {
+            // 表单校验不通过，antd 已在对应表单项上给出提示
+            return
+        }
+        try {
             if (isAdd) {
                 await usersService.createUser(values);
                 messageApi.success('新增用户成功');
             } else {
-                await usersService.changeUser(id, values);
+                // 更新用户接口不接收 status，状态走独立的 PATCH 接口
+                const { status, ...userInfo } = values
+                await usersService.changeUser(id, {
+                    username: userInfo.username,
+                    email: userInfo.email,
+                    avatar: userInfo.avatar,
+                    roleId: userInfo.roleId
+                });
+                if (status !== undefined && status !== editStatus) {
+                    await usersService.changeUserStatus(id, status)
+                }
                 messageApi.success('编辑用户成功');
             }
             setModalOpen(false);
             init();
         } catch (err) {
-            console.log('提交失败', err);
+            console.error('提交失败', err);
+            messageApi.error('保存失败，请稍后重试');
         }
     };
 
@@ -224,19 +253,27 @@ export default function UserPage() {
                 </Form.Item>
             </Form>
 
-            <Table
-                rowKey="id"
-                loading={loading}
-                columns={columns}
-                dataSource={userList}
-                pagination={{
-                    current: page,
-                    pageSize,
-                    total: total,
-                    showSizeChanger: true
-                }}
-                onChange={handleTableChange}
-            />
+            {
+                loading ? (
+                    // 加载中展示表格骨架屏，与其他列表页保持一致
+                    <TableSkeleton rows={pageSize} />
+                ) : (
+                    <Table
+                        rowKey="id"
+                        columns={columns}
+                        dataSource={userList}
+                        pagination={{
+                            current: page,
+                            pageSize,
+                            total: total,
+                            showSizeChanger: true,
+                            // 每页条数选项按当前总条数收敛，不再固定 10/20/50/100
+                            pageSizeOptions: buildPageSizeOptions(total, pageSize)
+                        }}
+                        onChange={handleTableChange}
+                    />
+                )
+            }
 
             {/* =========弹窗【添加/编辑用户】========= */}
             <Modal
@@ -266,7 +303,7 @@ export default function UserPage() {
                     </Form.Item>
                     <Form.Item label="头像" name="avatar">
                         <Space>
-                            <Avatar size={48} src={modalForm.getFieldValue('avatar')} icon={<UserOutlined />} />
+                            <Avatar size={48} src={avatarUrl} icon={<UserOutlined />} />
                             <Upload
                                 accept="image/*"
                                 customRequest={async ({ file ,onSuccess}) => {

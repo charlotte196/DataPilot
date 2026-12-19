@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { lazy, Suspense, type ComponentType } from 'react'
+import { Skeleton } from 'antd'
 import UseAuth from '@/hooks/useAuth'
 import MainLayout from '@/Layout/MainLayout'
 
@@ -21,9 +22,9 @@ const ErrorPage = lazy(() => import('@/pages/Error/404'));
 
 const withSuspense = ((Component: ComponentType) => {
     return (<Suspense  fallback={(
-        <div style={{height: '900px', display:'flex',justifyContent:'center', alignItems: 'center', color: '#999' }}>
-            <div>⏳</div>
-            <p>加载中...</p>
+        // 路由懒加载兜底：用骨架屏占位，避免整屏只剩一行「加载中」
+        <div style={{ padding: 24 }}>
+            <Skeleton active paragraph={{ rows: 8 }} />
         </div>
     )}>
         <Component></Component>

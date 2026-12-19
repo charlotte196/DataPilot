@@ -24,6 +24,8 @@ interface UserInfo {
 
 export default function ProfilePage() {
   const dispatch = useDispatch();
+  // 用 useMessage 拿到带主题上下文的实例，静态 message.xxx 在暗色模式下样式会不对
+  const [messageApi, holder] = message.useMessage();
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [loading, setLoading] = useState(false);
   const [pwdModalOpen, setPwdModalOpen] = useState(false);
@@ -39,7 +41,7 @@ export default function ProfilePage() {
         setUserInfo(res.data);
       }
     } catch (err) {
-      message.error('获取用户信息失败');
+      messageApi.error('获取用户信息失败');
     } finally {
       setLoading(false);
     }
@@ -69,7 +71,7 @@ export default function ProfilePage() {
         password: values.newPwd
       })
       if (res.code === 200) {
-        message.success('密码修改成功！')
+        messageApi.success('密码修改成功！')
         setPwdModalOpen(false)
       }
     } catch (err) {
@@ -80,7 +82,9 @@ export default function ProfilePage() {
   }
 
   return (
-    <Card loading={loading} style={{ maxWidth: 850 }}>
+    <>
+      {holder}
+      <Card loading={loading} style={{ maxWidth: 850 }}>
       {/* 头像+用户名 */}
       <div style={{ textAlign: 'center', marginBottom: 24 }}>
         <Avatar
@@ -147,5 +151,6 @@ export default function ProfilePage() {
         </Form>
       </Modal>
     </Card>
+    </>
   );
 }

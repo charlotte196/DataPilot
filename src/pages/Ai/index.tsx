@@ -47,8 +47,15 @@ interface AiMessage {
 export default function AIPage() {
     const token = useSelector((state: any) => state.auth.token)
     const user = useSelector((state: any) => state.auth.user)
+    // 用 useMessage 拿到带主题上下文的实例，静态 message.xxx 在暗色模式下样式会不对
+    const [messageApi, holder] = message.useMessage()
     const { token: themeToken } = theme.useToken();
+    const getConfig = () => {
+        return JSON.parse(localStorage.getItem("ai_config") || '{}')
+    }
     const [openModal, setOpenModal] = useState(false)
+    // 是否已配置 AI Key，用于头部状态展示
+    const [hasKey, setHasKey] = useState(() => Boolean(getConfig().aiKey))
     const [form] = Form.useForm()
     const contentRef = useRef<HTMLDivElement>(null)
     const [messageMain, setMessageMain] = useState<AiMessage[]>([
@@ -63,9 +70,6 @@ export default function AIPage() {
     const controllerRef = useRef<AbortController | null>(null)
     // 是否有回复正在生成，用于展示"停止"按钮
     const isStreaming = messageMain.some(item => item.streaming)
-    const getConfig = () => {
-        return JSON.parse(localStorage.getItem("ai_config") || '{}')
-    }
     // 组件卸载时中止未完成的流，避免残留请求继续写入
     useEffect(() => () => {
         controllerRef.current?.abort()
@@ -88,7 +92,8 @@ export default function AIPage() {
     const handleSaveConfig = () => {
         form.validateFields().then(values => {
             localStorage.setItem("ai_config", JSON.stringify(values))
-            message.success("保存并生效")
+            setHasKey(Boolean(values.aiKey))
+            messageApi.success("保存并生效")
             setOpenModal(false)
         }).catch(err => {
             console.log(err)
@@ -295,6 +300,7 @@ export default function AIPage() {
             backgroundColor: themeToken.colorBgContainer,
             boxSizing: 'border-box'
         }}>
+            {holder}
             {/* 头部 */}
             <div style={{
                 display: 'flex',
@@ -304,7 +310,9 @@ export default function AIPage() {
             }}>
                 <div style={{ fontSize: 16, fontWeight: 500 }}>🤖AI助手</div>
                 <Space>
-                    <span style={{ color: '#52c41a' }}>已配置 ✅</span>
+                    {hasKey
+                        ? <span style={{ color: themeToken.colorSuccess }}>已配置 ✅</span>
+                        : <span style={{ color: themeToken.colorTextTertiary }}>未配置（本地智能模式）</span>}
                     <Tooltip title="配置API Key">
                         <Button icon={<SettingOutlined />} onClick={handleOpenModal} />
                     </Tooltip>
@@ -342,8 +350,10 @@ export default function AIPage() {
             </Modal>
 
             {/* 消息容器 */}
-            <div style={{
-                flex: 1,
+            <div
+                className="ai-message-list"
+                style={{
+                    flex: 1,
                 overflowY: 'auto',
                 padding: 16,
                 marginBottom: 16,

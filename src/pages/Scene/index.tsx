@@ -3,7 +3,7 @@ import { useThree, Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three';
 import { OrbitControls, RoundedBox, Html } from "@react-three/drei";
 import { dashBoardService } from "@/api/dashBoard";
-import { Space, Spin, Card, Statistic, Row, Col, Button, message } from 'antd';
+import { Space, Skeleton, Card, Statistic, Row, Col, Button, message } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import type { City } from "@/types";
 
@@ -306,7 +306,7 @@ export default function ScenePage() {
           <MeshBasicMaterial />材质：看起来是什么样
         </mesh>
       */}
-            <Spin spinning={loading}>
+            <Skeleton loading={loading} active paragraph={{ rows: 4 }}>
                 <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
                     <Col span={6}>
                         <Card size="small">
@@ -346,7 +346,7 @@ export default function ScenePage() {
                         </Card>
                     </Col>
                 </Row>
-            </Spin>
+            </Skeleton>
         </div>
     )
 }

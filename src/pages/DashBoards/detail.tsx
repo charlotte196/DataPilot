@@ -1,4 +1,4 @@
-import { Spin, Row, Button, Space, Col, Tag, Card } from 'antd';
+import { Row, Button, Space, Col, Tag, Card, Skeleton } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { dashBoardListService } from '@/api/dashBoardList';
@@ -12,7 +12,8 @@ import type { DashboardDetail } from '@/types';
 
 export default function DashBoardsDetail() {
     const navigate = useNavigate();
-    const [loading, setLoading] = useState(false);
+    // 首屏即为加载中，避免进入详情页先闪一下空内容
+    const [loading, setLoading] = useState(true);
     const { id } = useParams();
     const [detailInfo, setDetailInfo] = useState<DashboardDetail | null>(null)
     const [chartMap, setChartMap] = useState<Record<string, any[]>>({})
@@ -56,9 +57,32 @@ export default function DashBoardsDetail() {
     return (
         <div>
             {loading ? (
-                <div style={{ height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                    <Spin description="加载中..." />
-                </div>
+                // 加载中展示骨架屏：头部信息 + 图表卡片，和加载完成后的布局保持一致
+                <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
+                        <div style={{ flex: 1 }}>
+                            <Skeleton.Input active size="large" style={{ width: 260, marginBottom: 12 }} />
+                            <div>
+                                <Skeleton.Input active size="small" style={{ width: 420 }} />
+                            </div>
+                        </div>
+                        <Skeleton.Button active />
+                    </div>
+                    <Row gutter={[16, 16]}>
+                        {
+                            Array.from({ length: 3 }).map((_, idx) => (
+                                <Col key={idx} xs={24} md={12} lg={8}>
+                                    <Card>
+                                        <Skeleton.Input active size="small" style={{ width: 120, marginBottom: 16 }} />
+                                        <Skeleton.Node active style={{ width: '100%', height: 300 }}>
+                                            <span />
+                                        </Skeleton.Node>
+                                    </Card>
+                                </Col>
+                            ))
+                        }
+                    </Row>
+                </>
             ) : (
                 <>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>

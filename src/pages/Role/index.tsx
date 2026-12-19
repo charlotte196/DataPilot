@@ -3,13 +3,17 @@ import { useCallback, useEffect, useState } from "react";
 import { Button, Table, Space, Popconfirm, message, Typography, Form, Modal, Input, Tag, Checkbox } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import type { RoleItem, PermissionNode } from '@/types';
+import TableSkeleton from '@/components/TableSkeleton';
 
 const { Title } = Typography;
 
 export default function RolePage() {
     const [form] = Form.useForm();
+    // 用 useMessage 拿到带主题上下文的实例，静态 message.xxx 在暗色模式下样式会不对
+    const [messageApi, holder] = message.useMessage();
     const [roleList, setRoleList] = useState<RoleItem[]>([]);
-    const [loading, setLoading] = useState(false);
+    // 首屏即为加载中，避免进入页面先闪一下空表格
+    const [loading, setLoading] = useState(true);
 
     // 弹窗状态
     const [modalOpen, setModalOpen] = useState(false);
@@ -36,7 +40,7 @@ export default function RolePage() {
                 setRoleList(res.data)
             }
         } catch (err) {
-            message.error('获取角色列表失败')
+            messageApi.error('获取角色列表失败')
         } finally {
             setLoading(false)
         }
@@ -50,7 +54,7 @@ export default function RolePage() {
                 setTreePermissionList(res.data)
             }
         } catch (err) {
-            message.error("加载权限树失败")
+            messageApi.error("加载权限树失败")
         }
     }, [])
 
@@ -103,15 +107,15 @@ export default function RolePage() {
             const values = await form.validateFields()
             if (isAdd) {
                 await roleService.createRole(values)
-                message.success("新增角色成功")
+                messageApi.success("新增角色成功")
             } else {
                 await roleService.updateRole(currentRole.id, values)
-                message.success("编辑角色成功")
+                messageApi.success("编辑角色成功")
             }
             setModalOpen(false)
             init() // 刷新列表
         } catch (err) {
-            message.error("提交失败")
+            messageApi.error("提交失败")
         }
     }
 
@@ -119,11 +123,11 @@ export default function RolePage() {
     const handlePermOk = async () => {
         try {
             await roleService.rolePermissions(permRoleId, { permissionIds: checkedPermissionIds })
-            message.success("权限配置成功")
+            messageApi.success("权限配置成功")
             setPermModalOpen(false)
             init()
         } catch (err) {
-            message.error("权限保存失败")
+            messageApi.error("权限保存失败")
         }
     }
 
@@ -131,11 +135,11 @@ export default function RolePage() {
     const handleDelOk = async () => {
         try {
             await roleService.delRole(delId)
-            message.success("删除成功")
+            messageApi.success("删除成功")
             setDelModalOpen(false)
             init()
         } catch (err) {
-            message.error("删除失败")
+            messageApi.error("删除失败")
         }
     }
 
@@ -196,17 +200,24 @@ export default function RolePage() {
 
     return (
         <div style={{ padding: 12 }}>
+            {holder}
             <Title level={4} style={{ margin: '0 0 16px' }}>🔐角色权限管理</Title>
             <Button type="primary" icon={<PlusOutlined />} onClick={openAddModal} style={{ marginBottom: 16 }}>
                 添加角色
             </Button>
 
-            <Table
-                rowKey="id"
-                loading={loading}
-                columns={columns}
-                dataSource={roleList}
-            />
+            {
+                loading ? (
+                    // 加载中展示表格骨架屏，与其他列表页保持一致
+                    <TableSkeleton rows={6} />
+                ) : (
+                    <Table
+                        rowKey="id"
+                        columns={columns}
+                        dataSource={roleList}
+                    />
+                )
+            }
 
             {/* 添加/编辑角色弹窗 */}
             <Modal
