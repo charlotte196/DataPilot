@@ -6,6 +6,9 @@ import ReactMarkdown from 'react-markdown'
 import remarkBreaks from 'remark-breaks'
 import remarkGfm from 'remark-gfm'
 
+// 与 axios 共用同一套接口前缀，切换后端地址时只需改一处环境变量
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api'
+
 // 闪烁方块 Loading 组件
 const AiLoadingBlock = () => {
     return (
@@ -121,7 +124,7 @@ export default function AIPage() {
             ...(cfg.baseUrl ? { "X-AI-BASE-URL": cfg.baseUrl } : {}),
             ...(cfg.modelName ? { "X-AI-MODAL": cfg.modelName } : {})
         }
-        const response = await fetch('/api/ai/chat', {
+        const response = await fetch(`${API_BASE}/ai/chat`, {
             method: "POST",
             headers,
             signal, // 传入中止信号，abort 后 fetch 与流读取都会抛 AbortError

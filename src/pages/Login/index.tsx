@@ -23,13 +23,19 @@ function Login() {
     setCaptchaLoading(true);
     try {
       const res = await authService.Captcha()
-      console.log(res, "res1");
-      if (res.code == 200) {
+      // 拿不到 svg 时清空并提示，避免拼出非法 data URI 变成一张裂图
+      if (res.code == 200 && res.data?.svg) {
         setCaptchaSvg(res.data.svg)
         setCaptchaId(res.data.captchaId)
+      } else {
+        setCaptchaSvg("")
+        setCaptchaId("")
+        message.error('验证码加载失败，请点击右侧刷新重试')
       }
     } catch {
-      throw new Error();
+      setCaptchaSvg("")
+      setCaptchaId("")
+      message.error('验证码加载失败，请检查网络或接口地址')
     } finally {
       setCaptchaLoading(false);
     }
@@ -106,8 +112,11 @@ function Login() {
           </Form.Item>
           {/* 验证码图片  */}
           <div className="check">
-            {captchaLoading ? <Spin /> : (<img src={`data:image/svg+xml;base64,${btoa(captchasvg)}`}
-              style={{ width: 300 }}></img>)}
+            {captchaLoading ? <Spin /> : captchasvg ? (
+              <img src={`data:image/svg+xml;base64,${btoa(captchasvg)}`} style={{ width: 300 }}></img>
+            ) : (
+              <span style={{ color: '#999' }}>验证码加载失败，点击右侧刷新</span>
+            )}
           </div>
 
           <Form.Item>

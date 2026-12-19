@@ -2,14 +2,18 @@ import axios from "axios";
 import store from "@/store";
 import { logout, setInfo } from "@/store/slice/authSlice";
 
+// 接口基础路径：默认走同源 /api（开发时由 Vite 代理，线上由 Netlify / Nginx 转发）
+// 若后端单独提供 https 地址，只需在 .env 里配置 VITE_API_BASE_URL，无需改代码
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api'
+
 const instance = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE,
   timeout: 10000,
 });
 
 // 独立的刷新实例：不挂主实例的拦截器，避免刷新请求自己再触发 401 处理
 const refreshInstance = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE,
   timeout: 10000,
 });
 
@@ -93,6 +97,16 @@ instance.interceptors.request.use(async function (config) {
 
 // 响应拦截器：被动 401 刷新 + 重试
 instance.interceptors.response.use(function (response) {
+  // 静态托管（Cloudflare Pages / Netlify）对未命中路径会回退 index.html，状态码仍是 200
+  // 这里要求业务接口必须返回 JSON，避免把一坨 HTML 当成成功数据继续往下用
+  const contentType = String(response.headers?.['content-type'] ?? '')
+  const hasBody = response.data !== '' && response.data != null
+  const isBlob = response.config?.responseType === 'blob'
+  if (!isBlob && hasBody && !contentType.includes('application/json')) {
+    return Promise.reject(
+      new Error(`接口返回格式异常（期望 JSON，实际 ${contentType || '未知'}），请检查接口地址与转发配置`)
+    )
+  }
   return response.data;
 }, async function (error) {
   const config = error.config;

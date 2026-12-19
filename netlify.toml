@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# 接口转发：同域 /api/* 由 Netlify 服务端转给后端，页面无需关心跨域与协议
+[[redirects]]
+  from = "/api/*"
+  to = "http://182.92.74.1:8080/api/:splat"
+  status = 200
+  force = true
+
+# SPA 回退：刷新任意前端路由不出现 404
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
