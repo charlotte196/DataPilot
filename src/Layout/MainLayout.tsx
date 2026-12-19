@@ -33,7 +33,7 @@ const ALL_MENUS = [
     {
         key: '/',
         icon: <DashboardOutlined />,
-        label: '仪表盘',
+        label: '城市总览',
         roles: ['super_admin', 'admin', 'analyst', 'user']
     },
     {

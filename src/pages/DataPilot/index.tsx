@@ -10,12 +10,10 @@ import {
     AlertOutlined,
     ReloadOutlined
 } from '@ant-design/icons';
-import { useNavigate } from "react-router-dom";
 import { thingService } from "@/utils/downLoad";
 import type { CityOverview, TrafficRankingItem, EventStats, PaginatedData, CityEvent, FacilityStat } from "@/types";
 
 export function DataPilot() {
-    const navigate = useNavigate();
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     // 城市概览统计
@@ -306,7 +304,6 @@ export function DataPilot() {
                     <Space>
                         <Button size="small" onClick={() => handleCitys()}>📥 导出城市</Button>
                         <Button size="small" onClick={() => handleEvents()}>📥 导出事件</Button>
-                        <Button size="small" onClick={() => navigate('/dashboards')}>📊 管理仪表盘</Button>
                         <Tooltip title="自动每 5 分钟刷新">
                             {/* <Text type="secondary" style={{ fontSize: 12 }}>自动</Text> */}
                         </Tooltip>
