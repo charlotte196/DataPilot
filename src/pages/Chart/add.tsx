@@ -135,16 +135,16 @@ export default function ChatAdd() {
                 setDataSourcesList(res.data.list)
             }),
             dataSourcesService.tablesInfo(1).then(res => {
-                console.log('表接口返回', JSON.stringify(res))
+                // console.log('表接口返回', JSON.stringify(res))
                 setTablesInfo(normalizeTables(res.data))
             }),
         ])
     }, [])
     const { id } = useParams()
-    console.log(id, "id");
+    // console.log(id, "id");
     const init = useCallback(async () => {
         const { data } = await chartListService.chartCheck(Number(id))
-        console.log(data, "main");
+        // console.log(data, "main");
         const cfg = data.queryConfig ?? {}
         setSelectedDashboardId(data.dashboard.id)
         setSelectedTableName(cfg.table ?? null)
@@ -156,7 +156,7 @@ export default function ChatAdd() {
         setTitle(data.chartConfig.title.text)
     }, [id, dataSourcesService])
     useEffect(() => {
-        console.log(location, '路径');
+        // console.log(location, '路径');
         if (location.pathname != '/chart/add') {
             setIsEdit(true)
             setStep(0)
@@ -180,14 +180,14 @@ export default function ChatAdd() {
         setFieldLoading(true)
         try {
             const res = await dataSourcesService.fieldsInfo(1, val.tableName)
-            console.log('字段接口返回', val.tableName, JSON.stringify(res))
+            // console.log('字段接口返回', val.tableName, JSON.stringify(res))
             let list = normalizeFields(res.data)
 
             // 字段接口返回空时，用查询接口兜底：拉一行数据，从列名/row keys 反推字段
             if (!list.length) {
-                console.log('字段接口为空，改用查询接口兜底', val.tableName)
+                // console.log('字段接口为空，改用查询接口兜底', val.tableName)
                 const q = await dataSourcesService.queryInfo(1, { table: val.tableName })
-                console.log('查询接口返回', val.tableName, JSON.stringify(q))
+                // console.log('查询接口返回', val.tableName, JSON.stringify(q))
                 const qd = (q.data ?? {}) as { columns?: unknown; rows?: unknown }
                 const colList = normalizeFields(qd.columns)
                 if (colList.length) {
@@ -203,7 +203,7 @@ export default function ChatAdd() {
             }
         } catch (err) {
             const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
-            console.error('字段加载失败', err)
+            // console.error('字段加载失败', err)
             messageApi.error(msg || '字段加载失败，请稍后重试')
         } finally {
             setFieldLoading(false)
@@ -212,13 +212,13 @@ export default function ChatAdd() {
     // 预览
     const handleView = async () => {
         setStep(3)
-        console.log(xField, yField, selectedTableName);
+        // console.log(xField, yField, selectedTableName);
         const res = await dataSourcesService.queryInfo(1, {
             xField: xField,
             yField: yField,
             table: selectedTableName
         })
-        console.log(res, "res");
+        // console.log(res, "res");
         const chart = {
             title: title,
             chartType: chartType,

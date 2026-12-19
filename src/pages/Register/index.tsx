@@ -23,7 +23,7 @@ export function Register() {
         setCaptchaLoading(true);
         try {
             const res = await authService.Captcha()
-            console.log(res, "res1");
+            // console.log(res, "res1");
             if (res.code == 200) {
                 setCaptchaSvg(res.data.svg)
                 setCaptchaId(res.data.captchaId)
@@ -40,13 +40,13 @@ export function Register() {
     }, [init])
     //   注册接口
     const onFinish: FormProps<RegisterFieldType>['onFinish'] = async (values) => {
-        console.log('注册表单值:', values);
+        // console.log('注册表单值:', values);
         setLoading(true)
         try {
             setLoading(true)
             const { confirmPassword, ...submitData } = values
             const res = await authService.Register({ ...submitData, captchaId })
-            console.log(res, "res2");
+            // console.log(res, "res2");
             if (res.code == 200) {
                 messageApi.success(res.message)
                 navigate('/login')

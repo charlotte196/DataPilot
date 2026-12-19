@@ -96,7 +96,7 @@ export default function AIPage() {
             messageApi.success("保存并生效")
             setOpenModal(false)
         }).catch(err => {
-            console.log(err)
+            // console.log(err)
         })
     }
 
@@ -118,7 +118,7 @@ export default function AIPage() {
     }
 
     async function* steamChat(messages: { role: string; content: string }[], token: string | null, signal: AbortSignal) {
-        console.log(messages, token, 1)
+        // console.log(messages, token, 1)
         const cfg = getConfig()
         const headers = {
             "Content-type": "application/json",
@@ -153,7 +153,7 @@ export default function AIPage() {
                     try {
                         yield JSON.parse(key.slice(6))
                     } catch (err) {
-                        console.error(err)
+                        // console.error(err)
                     }
                 }
             }
@@ -271,7 +271,7 @@ export default function AIPage() {
                 finalizeAborted(aiMessage.id)
                 return;
             }
-            console.log("网络异常", err)
+            // console.log("网络异常", err)
             // 报错时关闭流式状态
             setMessageMain(prev => {
                 const idx = prev.findIndex(item => item.id == aiMessage.id)

@@ -33,7 +33,7 @@ export default function ChartPage() {
             const chartParams: any = { page: currentPage, pageSize: size }
             if (dashboardId) chartParams.dashboardId = dashboardId
             const chart = await chartListService.chartList(chartParams)
-            console.log(list, chart, "list");
+            // console.log(list, chart, "list");
             setDashBoardsList(list.data?.list || [])
             setChartsList(chart.data?.list || [])
             setTotal(chart.data?.total || 0)
@@ -66,7 +66,7 @@ export default function ChartPage() {
    const handlePreview = async (record: any) => {
     // 先请求接口，拿到数据再弹窗
     const res = await chartListService.chartPreview(record.id)
-    console.log('预览返回', res)
+    // console.log('预览返回', res)
     const chartOption = res.data
     setOptions(chartOption)
     setIsModalOpen(true);

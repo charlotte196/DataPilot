@@ -59,7 +59,7 @@ export default function MapPage() {
         }).then((AMap) => {
             setAmap(AMap);
         }).catch((e) => {
-            console.error('高德sdk加载失败', e);
+            // console.error('高德sdk加载失败', e);
         });
     }, [AMAP_KEY])
 
@@ -117,7 +117,7 @@ export default function MapPage() {
             )
             setEnvironmentList(envObj)
         } catch (err) {
-            console.error(err);
+            // console.error(err);
         } finally {
             setLoading(false)
         }

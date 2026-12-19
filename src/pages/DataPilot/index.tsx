@@ -50,7 +50,7 @@ export function DataPilot() {
             // console.log(res,"res");
 
         } catch (err) {
-            console.error(err)
+            // console.error(err)
         }
     }, [page, pageSize])
 

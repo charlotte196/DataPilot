@@ -47,11 +47,11 @@ function Login() {
     init();
   }, [init])
   const onFinish: FormProps<FieldType>['onFinish'] = async (values) => {
-    console.log('Success:', values);
+    // console.log('Success:', values);
     try {
       setLoading(true)
       const res = await authService.Login({ ...values, captchaId })
-      console.log(res, "res2");
+      // console.log(res, "res2");
       if (res.code == 200) {
         messageApi.success(res.message)
         dispatch(setInfo({ token: res.data.token, user: res.data.user }))

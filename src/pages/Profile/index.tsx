@@ -75,7 +75,7 @@ export default function ProfilePage() {
         setPwdModalOpen(false)
       }
     } catch (err) {
-      console.error(err)
+      // console.error(err)
     } finally {
       setSubLoading(false)
     }

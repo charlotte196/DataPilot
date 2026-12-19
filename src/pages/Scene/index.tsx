@@ -44,10 +44,10 @@ function cityData() {
         try {
             setLoading(true)
             const { data } = await dashBoardService.citiesList()
-            console.log(data, 'data');
+            // console.log(data, 'data');
             setList(data)
         } catch (err) {
-            console.error(err)
+            // console.error(err)
         } finally {
             setLoading(false)
         }
@@ -78,7 +78,7 @@ function cityData() {
                 return Number(x) + Number(y.area)
             }, 0))) / 10000).toFixed(1)
         }
-        console.log(totalMain)
+        // console.log(totalMain)
         return {
             cities: sorted,
             positions,

@@ -7,7 +7,7 @@ export const thingService = {
     try {
       // 第二个泛型参数 R 指定响应体类型：拦截器返回的是 response.data，运行时为 Blob
       const result = await requeset.get<unknown, Blob>(urls,{responseType:'blob'})
-      console.log(result, '结果')
+      // console.log(result, '结果')
       const objUrl = URL.createObjectURL(result);
       const a = document.createElement("a")
       a.href = objUrl;

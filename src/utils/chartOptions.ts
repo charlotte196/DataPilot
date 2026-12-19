@@ -10,7 +10,7 @@ interface ChartOptionInput {
 export function buildChartOptions(chart: ChartOptionInput, realData: Record<string, unknown>[]): Record<string, any> {
     // chart dashBoards
     // realData dataSources
-    console.log(chart, "chart")
+    // console.log(chart, "chart")
     // console.log(realData, "realData")
     // 判断 到底走什么
     const cfg = chart.chartConfig || {};
@@ -35,10 +35,10 @@ export function buildChartOptions(chart: ChartOptionInput, realData: Record<stri
 
     // 有数据 将数据配置到option上 然后将数据回显出去 展示在chartRender组件上
     function buildRealData(xField: string, yField: string, title: string | undefined, chartType: string | null | undefined, realData: Record<string, unknown>[]): Record<string, any> {
-        console.log("真实的", xField, yField, title, chartType, realData)
+        // console.log("真实的", xField, yField, title, chartType, realData)
         const firstData = realData[0];
         const keys = Object.keys(firstData);
-        console.log(realData, '12')
+        // console.log(realData, '12')
         const resolveX = keys.includes(xField) ? xField : keys[0];
         const resolveY = keys.includes(yField) ? yField : keys[1];
         const sortList = [...realData].sort((a, b) => Number(b[resolveY] || 0) - Number(a[resolveY] || 0));

@@ -37,14 +37,14 @@ export default function DashBoardsDetail() {
                     const res = await dataSourcesService.queryInfo(item.datasourceId, item.queryConfig)
                     maps[item.id] = res.data?.rows ?? [];
                 } catch (e) {
-                    console.error('单个图表请求失败', item.id, e)
+                    // console.error('单个图表请求失败', item.id, e)
                     maps[item.id] = []
                 }
             })
             await Promise.allSettled(promiseList)
             setChartMap(maps)
         } catch (err) {
-            console.error('获取仪表盘列表失败', err)
+            // console.error('获取仪表盘列表失败', err)
         } finally {
             setLoading(false)
         }

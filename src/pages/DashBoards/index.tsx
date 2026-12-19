@@ -25,10 +25,10 @@ export default function Dashboards() {
                 page: 1,
                 pageSize: 20
             })
-            console.log(result);
+            // console.log(result);
             setDashBoards(result?.data?.list)
         } catch (err) {
-            console.error('获取仪表盘列表失败', err)
+            // console.error('获取仪表盘列表失败', err)
         } finally {
             setLoading(false)
         }
@@ -80,7 +80,7 @@ export default function Dashboards() {
             form.resetFields();
             fetchList();
         } catch (err) {
-            console.log('提交失败', err);
+            // console.log('提交失败', err);
         }
     };
 
@@ -94,7 +94,7 @@ export default function Dashboards() {
     }
     // 添加图表
     const handleAdd = (id: number) => {
-        console.log(id, "id");
+        // console.log(id, "id");
         navigate(`/chart/add?dashboardId=${id}`)
     }
 
@@ -105,7 +105,7 @@ export default function Dashboards() {
             messageApi.success('克隆成功')
             fetchList();
         } catch (err) {
-            console.log(err);
+            // console.log(err);
             messageApi.error('克隆失败')
         }
     }
@@ -116,7 +116,7 @@ export default function Dashboards() {
             messageApi.success('删除成功');
             fetchList();
         } catch (err) {
-            console.log(err);
+            // console.log(err);
             messageApi.error('删除失败');
         }
     }

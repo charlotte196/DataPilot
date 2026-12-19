@@ -39,9 +39,9 @@ export default function UserPage() {
             })
             setUserList(data.list)
             setTotal(data.total)
-            console.log(data, 'data1');
+            // console.log(data, 'data1');
         } catch (err) {
-            console.error(err)
+            // console.error(err)
         } finally {
             setLoading(false)
         }
@@ -50,7 +50,7 @@ export default function UserPage() {
     const roleMain = useCallback(async () => {
         let { data } = await roleService.roleList()
         setRoleList(data)
-        console.log(data, 'data2');
+        // console.log(data, 'data2');
     }, [])
 
     useEffect(() => {
@@ -70,7 +70,7 @@ export default function UserPage() {
     // 查询：用 form.getFieldsValue() 获取表单值，和截图代码一致
     const handleSearch = () => {
         const val = searchForm.getFieldsValue();
-        console.log(val, '表单');
+        // console.log(val, '表单');
         setPage(1);
         init(val);
     }
@@ -81,18 +81,18 @@ export default function UserPage() {
         init();
     }
     const handleStaus = async (val: boolean, record: UserItem) => {
-        console.log(val, record, "111");
+        // console.log(val, record, "111");
         const switchVal = val == true ? 1 : 0
         await usersService.changeUserStatus(record.id, switchVal)
         init()
     }
     const handleResetPwd = async (val: number) => {
         let res = await usersService.resetPassword(val)
-        console.log(res, "res");
+        // console.log(res, "res");
     }
     const handleDelPwd = async (val: number) => {
         let res = await usersService.delPassword(val)
-        console.log(res, "res");
+        // console.log(res, "res");
         messageApi.success('删除用户成功');
         init()
     }
@@ -149,7 +149,7 @@ export default function UserPage() {
             setModalOpen(false);
             init();
         } catch (err) {
-            console.error('提交失败', err);
+            // console.error('提交失败', err);
             messageApi.error('保存失败，请稍后重试');
         }
     };
@@ -310,7 +310,7 @@ export default function UserPage() {
                                     const formData = new FormData();
                                     formData.append('file', file);
                                     const res = await usersService.upUserAvatar(formData);
-                                    console.log('上传结果', res);
+                                    // console.log('上传结果', res);
                                     if (res.code === 200) {
                                         modalForm.setFieldsValue({ avatar: res.data.url });
                                         onSuccess?.(res);
