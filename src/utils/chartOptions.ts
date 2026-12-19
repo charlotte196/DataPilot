@@ -24,18 +24,17 @@ export function buildChartOptions(chart: ChartOptionInput, realData: Record<stri
     const querys = chart.queryConfig || {};
     const xField = querys.xField || 'name';
     const yField = querys.yField || 'value';
-    const title = chart.title;
     const chartType = chart.chartType;
 
     if (realData && realData.length > 0) {
-        return buildRealData(xField, yField, title, chartType, realData)
+        return buildRealData(xField, yField, chartType, realData)
     }
     return buildEmpty()
 
 
     // 有数据 将数据配置到option上 然后将数据回显出去 展示在chartRender组件上
-    function buildRealData(xField: string, yField: string, title: string | undefined, chartType: string | null | undefined, realData: Record<string, unknown>[]): Record<string, any> {
-        // console.log("真实的", xField, yField, title, chartType, realData)
+    function buildRealData(xField: string, yField: string, chartType: string | null | undefined, realData: Record<string, unknown>[]): Record<string, any> {
+        // console.log("真实的", xField, yField, chartType, realData)
         const firstData = realData[0];
         const keys = Object.keys(firstData);
         // console.log(realData, '12')

@@ -87,11 +87,11 @@ export default function UserPage() {
         init()
     }
     const handleResetPwd = async (val: number) => {
-        let res = await usersService.resetPassword(val)
+        await usersService.resetPassword(val)
         // console.log(res, "res");
     }
     const handleDelPwd = async (val: number) => {
-        let res = await usersService.delPassword(val)
+        await usersService.delPassword(val)
         // console.log(res, "res");
         messageApi.success('删除用户成功');
         init()

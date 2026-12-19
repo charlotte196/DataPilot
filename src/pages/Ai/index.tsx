@@ -95,7 +95,7 @@ export default function AIPage() {
             setHasKey(Boolean(values.aiKey))
             messageApi.success("保存并生效")
             setOpenModal(false)
-        }).catch(err => {
+        }).catch(() => {
             // console.log(err)
         })
     }

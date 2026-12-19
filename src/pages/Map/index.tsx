@@ -58,7 +58,7 @@ export default function MapPage() {
             version: "2.0",
         }).then((AMap) => {
             setAmap(AMap);
-        }).catch((e) => {
+        }).catch(() => {
             // console.error('高德sdk加载失败', e);
         });
     }, [AMAP_KEY])
