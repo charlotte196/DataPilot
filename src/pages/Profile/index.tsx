@@ -1,35 +1,28 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Card, Avatar, Descriptions, Button, Space, Tag, message, Modal, Form, Input } from 'antd';
-import { UserOutlined, LockOutlined, LogoutOutlined } from '@ant-design/icons';
-import { useDispatch } from 'react-redux';
+import { Card, Avatar, Descriptions, Button, Space, Tag, message, Modal, Form, Input, Upload, theme } from 'antd';
+import { UserOutlined, LockOutlined, LogoutOutlined, CameraOutlined, UploadOutlined } from '@ant-design/icons';
+import { useDispatch, useSelector } from 'react-redux';
 import { authService } from '@/api/auth';
 import { usersService } from '@/api/users';
-import { logout } from '@/store/slice/authSlice';
-
-interface UserInfo {
-  id: number;
-  username: string;
-  email: string;
-  avatar: string;
-  status: number;
-  role: {
-    id: number;
-    name: string;
-    code: string;
-  };
-  lastLogin: string;
-  createdAt: string;
-  updatedAt: string;
-}
+import { logout, setInfo } from '@/store/slice/authSlice';
+import type { RootState } from '@/store';
+import type { UserItem } from '@/types';
 
 export default function ProfilePage() {
   const dispatch = useDispatch();
+  const { token } = theme.useToken();
+  const authToken = useSelector((state: RootState) => state.auth.token);
   // 用 useMessage 拿到带主题上下文的实例，静态 message.xxx 在暗色模式下样式会不对
   const [messageApi, holder] = message.useMessage();
-  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
+  const [userInfo, setUserInfo] = useState<UserItem | null>(null);
   const [loading, setLoading] = useState(false);
   const [pwdModalOpen, setPwdModalOpen] = useState(false);
   const [subLoading, setSubLoading] = useState(false);
+  // 头像相关
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  const [avatarHover, setAvatarHover] = useState(false);
   const [form] = Form.useForm();
 
   // 获取当前用户信息
@@ -81,17 +74,84 @@ export default function ProfilePage() {
     }
   }
 
+  // 打开更换头像弹窗，回填当前头像
+  const handleOpenAvatar = () => {
+    setAvatarUrl(userInfo?.avatar ?? '');
+    setAvatarModalOpen(true);
+  };
+  // 提交新头像：先同步到后端，再更新本地与头部头像
+  const submitAvatar = async () => {
+    if (!avatarUrl) {
+      messageApi.warning('请先选择要上传的头像图片');
+      return;
+    }
+    try {
+      setAvatarSaving(true);
+      const res = await usersService.changeUser(userInfo!.id, {
+        username: userInfo!.username,
+        email: userInfo!.email,
+        avatar: avatarUrl,
+        roleId: userInfo!.role?.id
+      });
+      if (res.code === 200) {
+        const nextUser = { ...userInfo!, avatar: avatarUrl };
+        setUserInfo(nextUser);
+        // 同步 redux，让右上角头像即时刷新
+        dispatch(setInfo({ token: authToken, user: nextUser }));
+        messageApi.success('头像更新成功');
+        setAvatarModalOpen(false);
+      }
+    } catch (err) {
+      messageApi.error('头像更新失败，请稍后重试');
+    } finally {
+      setAvatarSaving(false);
+    }
+  };
+
   return (
     <>
       {holder}
       <Card loading={loading} style={{ maxWidth: 850 }}>
       {/* 头像+用户名 */}
       <div style={{ textAlign: 'center', marginBottom: 24 }}>
-        <Avatar
-          size={88}
-          src={userInfo?.avatar || undefined}
-          icon={<UserOutlined />}
-        />
+        <div
+          onClick={handleOpenAvatar}
+          onMouseEnter={() => setAvatarHover(true)}
+          onMouseLeave={() => setAvatarHover(false)}
+          style={{
+            position: 'relative',
+            width: 88,
+            height: 88,
+            margin: '0 auto',
+            borderRadius: '50%',
+            overflow: 'hidden',
+            cursor: 'pointer'
+          }}
+        >
+          <Avatar
+            size={88}
+            src={userInfo?.avatar || undefined}
+            icon={<UserOutlined />}
+          />
+          {/* hover 遮罩提示可点击更换 */}
+          {avatarHover && (
+            <div style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 2,
+              background: token.colorBgMask,
+              color: '#fff',
+              fontSize: 12
+            }}>
+              <CameraOutlined style={{ fontSize: 18 }} />
+              更换头像
+            </div>
+          )}
+        </div>
         <div style={{ fontSize: 18, fontWeight: 500, marginTop: 10 }}>
           {userInfo?.username}
         </div>
@@ -149,6 +209,45 @@ export default function ProfilePage() {
             <Input.Password placeholder="再次输入新密码" />
           </Form.Item>
         </Form>
+      </Modal>
+      {/* 更换头像弹窗 */}
+      <Modal
+        title="更换头像"
+        open={avatarModalOpen}
+        onCancel={() => setAvatarModalOpen(false)}
+        confirmLoading={avatarSaving}
+        onOk={submitAvatar}
+        okText="保存"
+        width={360}
+      >
+        <div style={{ textAlign: 'center', padding: '8px 0' }}>
+          <Avatar size={120} src={avatarUrl || undefined} icon={<UserOutlined />} />
+          <div style={{ marginTop: 16 }}>
+            <Upload
+              accept="image/*"
+              showUploadList={false}
+              customRequest={async ({ file, onSuccess, onError }) => {
+                const formData = new FormData();
+                formData.append('file', file);
+                try {
+                  const res = await usersService.upUserAvatar(formData);
+                  if (res.code === 200) {
+                    setAvatarUrl(res.data.url);
+                    onSuccess?.(res);
+                  }
+                } catch (err) {
+                  messageApi.error('图片上传失败，请稍后重试');
+                  onError?.(err as Error);
+                }
+              }}
+            >
+              <Button icon={<UploadOutlined />}>选择图片</Button>
+            </Upload>
+          </div>
+          <div style={{ marginTop: 8, color: token.colorTextSecondary, fontSize: 12 }}>
+            支持 jpg / png 等常见图片格式，上传后点击保存生效
+          </div>
+        </div>
       </Modal>
     </Card>
     </>

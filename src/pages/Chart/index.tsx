@@ -124,7 +124,7 @@ export default function ChartPage() {
         {
             title: '更新时间',
             dataIndex: 'updatedAt',
-            render: (item => item?.slice(0, 16))
+            render: (item => item?.slice(0, 16).replace('T', ' '))
         },
         {
             title: '操作',
